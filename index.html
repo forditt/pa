@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ПУЛЬС АРЕНИ — Нове конвергентне спортивне медіа</title>
+    <!-- Підключення сучасних шрифтів Montserrat та Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Підключення іконок FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS для швидкої адаптивної сітки -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Базові змінні та налаштування приземленої редакційної палітри */
+        :root {
+            --bg-primary: #F5F3EE;
+            --bg-secondary: #ECE8DF;
+            --bg-card: #FDFCFA;
+            --accent-forest: #2D5A3F;
+            --accent-forest-hover: #224530;
+            --accent-clay: #B85D3B;
+            --sage-soft: #E4ECE6;
+            --sand-soft: #EFE6DC;
+            --text-main: #1F2421;
+            --text-muted: #5C635E;
+            --border-subtle: #DDD7CC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* Кастомний скролбар у приземлених тонах */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5BEB2;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-forest);
+        }
+
+        /* Шляхетні картки (Editorial Surfaces) */
+        .glass {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 20px -4px rgba(31, 36, 33, 0.05);
+        }
+
+        .glass-header {
+            background: rgba(245, 243, 238, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        /* Акцентний градієнтний текст (лісовий зелений + теракота) */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--accent-forest) 0%, var(--accent-clay) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Головна кнопка (Стадіонний зелений) */
+        .btn-forest {
+            background-color: var(--accent-forest);
+            color: #FDFCFA;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 14px rgba(45, 90, 63, 0.22);
+        }
+        .btn-forest:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(45, 90, 63, 0.32);
+            background-color: var(--accent-forest-hover);
+        }
+
+        .btn-outline {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            color: var(--text-main);
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-outline:hover {
+            border-color: var(--accent-clay);
+            background: var(--sand-soft);
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+
+        /* Декоративні м'які природні плями */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Анімація пульсації індикатора ефіру */
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.45); opacity: 0.45; }
+        }
+        .pulse-indicator {
+            animation: pulse-dot 2.2s infinite ease-in-out;
+        }
+
+        /* Анімація появи блоків при скролі */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.7s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Картки рубрик та ховер-ефекти */
+        .rubric-card {
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .rubric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3.5px;
+            background: linear-gradient(90deg, var(--accent-forest), var(--accent-clay));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.35s ease;
+        }
+        .rubric-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(45, 90, 63, 0.35);
+            box-shadow: 0 14px 30px -10px rgba(31, 36, 33, 0.12);
+        }
+        .rubric-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        /* Активний таб концепції */
+        .concept-tab.active {
+            background: var(--sage-soft);
+            border-color: var(--accent-forest);
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(45, 90, 63, 0.08);
+        }
+
+        /* Активний фільтр статей */
+        .filter-btn.active {
+            background-color: var(--accent-forest);
+            color: #FDFCFA;
+            border-color: var(--accent-forest);
+        }
+
+        /* Стилізація модального вікна */
+        .modal-backdrop {
+            background: rgba(31, 36, 33, 0.65);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: scale(0.95) translateY(15px);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-backdrop.open .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Прогрес-бар опитування */
+        .poll-bar-fill {
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Адаптивні правки для мобільних пристроїв */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.3rem;
+                line-height: 1.15;
+            }
+            .section-padding {
+                padding-top: 4rem;
+                padding-bottom: 4rem;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#2D5A3F] selection:text-[#FDFCFA]">
+
+    <!-- Сповіщення (Toast) замість стандартного alert() -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-[100] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass border-l-4 border-[#2D5A3F] px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 max-w-sm">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-[#2D5A3F] text-lg"></i>
+            <p id="toast-message" class="text-sm font-medium text-[#1F2421]">Повідомлення</p>
+        </div>
+    </div>
+
+    <!-- 1. ФІКСОВАНА НАВІГАЦІЯ (HEADER) -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Логотип -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2D5A3F] to-[#B85D3B] flex items-center justify-center text-[#FDFCFA] font-black text-xl shadow-md group-hover:rotate-6 transition-transform">
+                        <i class="fa-solid fa-wave-square"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-black text-lg sm:text-xl tracking-tight text-[#1F2421] block leading-none">
+                            ПУЛЬС <span class="text-[#2D5A3F]">АРЕНИ</span>
+                        </span>
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-[#B85D3B] font-bold">
+                            Sport &amp; Media Lab
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Десктопне меню -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-[#5C635E]">
+                    <a href="#concept" class="hover:text-[#2D5A3F] transition-colors">Концепція</a>
+                    <a href="#rubrics" class="hover:text-[#2D5A3F] transition-colors">Рубрики</a>
+                    <a href="#portfolio" class="hover:text-[#2D5A3F] transition-colors">Семестрові роботи</a>
+                    <a href="#convergence" class="hover:text-[#2D5A3F] transition-colors">Конвергенція</a>
+                    <a href="#community" class="hover:text-[#2D5A3F] transition-colors">Контакти</a>
+                </nav>
+
+                <!-- Кнопка Media Kit / Підтримка -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <button onclick="openMediaKitModal()" class="btn-forest px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>Media Kit (Для інвестора)</span>
+                    </button>
+                </div>
+
+                <!-- Бургер-кнопка для мобільних -->
+                <button id="mobile-menu-btn" aria-label="Відкрити меню" class="lg:hidden p-2.5 rounded-xl glass text-[#1F2421] hover:text-[#2D5A3F] focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl" id="burger-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Мобільне випадаюче меню -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-[#FDFCFA] border-t border-[#DDD7CC] px-4 pt-3 pb-6 space-y-2 shadow-lg">
+            <a href="#concept" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-[#1F2421] hover:bg-[#E4ECE6] hover:text-[#2D5A3F]">1. Концепція та маніфест</a>
+            <a href="#rubrics" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-[#1F2421] hover:bg-[#E4ECE6] hover:text-[#2D5A3F]">2. Рубрики медіа</a>
+            <a href="#portfolio" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-[#1F2421] hover:bg-[#E4ECE6] hover:text-[#2D5A3F]">3. Семестрові роботи</a>
+            <a href="#convergence" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-[#1F2421] hover:bg-[#E4ECE6] hover:text-[#2D5A3F]">4. Конвергентна редакція</a>
+            <a href="#community" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-[#1F2421] hover:bg-[#E4ECE6] hover:text-[#2D5A3F]">5. Опитування та контакти</a>
+            <div class="pt-2">
+                <button onclick="openMediaKitModal()" class="w-full btn-forest py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Media Kit (Для інвестора)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. HERO-ЕКРАН -->
+    <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+        <!-- М'які природні фонові плями -->
+        <div class="glow-orb w-96 h-96 bg-[#2D5A3F]/10 top-10 -left-20"></div>
+        <div class="glow-orb w-[30rem] h-[30rem] bg-[#B85D3B]/10 bottom-0 right-0"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Ліва колонка: Текст -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#E4ECE6] border border-[#2D5A3F]/20 text-xs sm:text-sm font-bold text-[#2D5A3F]">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#B85D3B] pulse-indicator"></span>
+                        <span>НАВЧАЛЬНИЙ МЕДІАПРОЄКТ • ФАКУЛЬТЕТ ЖУРНАЛІСТИКИ</span>
+                    </div>
+
+                    <h1 class="hero-title font-display font-black text-4xl sm:text-5xl lg:text-6xl text-[#1F2421] leading-[1.1]">
+                        СПОРТ БЕЗ ФІЛЬТРІВ, <br>
+                        <span class="text-gradient">КЛІКБЕЙТУ ТА ХАЙПУ</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-[#5C635E] max-w-2xl leading-relaxed">
+                        <strong class="text-[#1F2421]">«ПУЛЬС АРЕНИ»</strong> — перше незалежне конвергентне спортивне медіа нової генерації. Ми досліджуємо не просто рахунок на табло, а психологію перемог, реабілітацію ветеранів через спорт, кіберспортивну економіку та доказову медицину тренувань.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                        <a href="#portfolio" class="btn-forest px-7 py-4 rounded-xl text-center text-sm sm:text-base flex items-center justify-center gap-2">
+                            <span>Читати матеріали випуску</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="#concept" class="btn-outline px-7 py-4 rounded-xl text-center text-sm sm:text-base flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-compass text-[#B85D3B]"></i>
+                            <span>Концепція медіа</span>
+                        </a>
+                    </div>
+
+                    <!-- Анімовані лічильники аудиторії (JS) -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-[#DDD7CC]">
+                        <div>
+                            <div class="font-display font-black text-2xl sm:text-3xl text-[#1F2421] flex items-baseline">
+                                <span class="counter" data-target="48">0</span><span class="text-[#2D5A3F] ml-0.5">K+</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-[#5C635E]">Охоплення на 5 платформах</p>
+                        </div>
+                        <div>
+                            <div class="font-display font-black text-2xl sm:text-3xl text-[#1F2421] flex items-baseline">
+                                <span class="counter" data-target="94">0</span><span class="text-[#B85D3B] ml-0.5">%</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-[#5C635E]">Фактчекінг з експертами</p>
+                        </div>
+                        <div>
+                            <div class="font-display font-black text-2xl sm:text-3xl text-[#1F2421] flex items-baseline">
+                                <span class="counter" data-target="5">0</span><span class="text-[#2D5A3F] ml-1">форматів</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-[#5C635E]">Конвергентна подача</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Права колонка: Інтерактивна візуальна картка "Головний фокус" -->
+                <div class="lg:col-span-5">
+                    <div class="glass rounded-3xl p-6 sm:p-8 border border-[#DDD7CC] relative shadow-lg">
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="px-3 py-1 rounded-lg bg-[#EFE6DC] text-[#B85D3B] text-xs font-bold uppercase tracking-wider">
+                                Головний лонгрід тижня
+                            </span>
+                            <span class="text-xs text-[#5C635E] font-medium flex items-center gap-1.5">
+                                <i class="fa-regular fa-clock text-[#2D5A3F]"></i> 7 хв читання
+                            </span>
+                        </div>
+
+                        <!-- Вбудована SVG ілюстрація спортивної динаміки у шляхетних тонах -->
+                        <div class="w-full h-48 rounded-2xl bg-gradient-to-br from-[#EFE6DC] via-[#E4ECE6] to-[#F5F3EE] border border-[#DDD7CC] mb-6 relative overflow-hidden flex items-center justify-center">
+                            <svg viewBox="0 0 400 180" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#2D5A3F" />
+                                        <stop offset="50%" stop-color="#B85D3B" />
+                                        <stop offset="100%" stop-color="#2D5A3F" />
+                                    </linearGradient>
+                                </defs>
+                                <!-- Сітка стадіону -->
+                                <circle cx="200" cy="90" r="65" fill="none" stroke="rgba(45, 90, 63, 0.14)" stroke-width="2" />
+                                <circle cx="200" cy="90" r="35" fill="none" stroke="rgba(184, 93, 59, 0.22)" stroke-width="1.5" stroke-dasharray="4 4" />
+                                <line x1="200" y1="10" x2="200" y2="170" stroke="rgba(45, 90, 63, 0.12)" stroke-width="1.5" />
+                                <!-- Лінія пульсу -->
+                                <path d="M 10 90 L 110 90 L 130 50 L 155 135 L 185 25 L 215 150 L 240 65 L 260 90 L 390 90"
+                                      fill="none" stroke="url(#pulseGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                                <circle cx="215" cy="150" r="5" fill="#B85D3B" />
+                                <circle cx="185" cy="25" r="5" fill="#2D5A3F" />
+                            </svg>
+                            <div class="absolute bottom-3 left-4 right-4 flex justify-between text-[11px] font-mono text-[#5C635E] font-semibold">
+                                <span>BPM: 178 MAX</span>
+                                <span class="text-[#2D5A3F]">LIVE ANALYTICS</span>
+                            </div>
+                        </div>
+
+                        <h3 class="font-display font-bold text-xl text-[#1F2421] mb-2">
+                            Невидима ціна медалі: чому українські атлети почали відкрито говорити про вигорання
+                        </h3>
+                        <p class="text-sm text-[#5C635E] mb-6">
+                            Спецпроєкт редакції з коментарями спортивних психологів збірної та історіями атлетів, які повернулися після важких травм.
+                        </p>
+
+                        <button onclick="openArticleModal(0)" class="w-full py-3 rounded-xl bg-[#ECE8DF] hover:bg-[#2D5A3F] hover:text-[#FDFCFA] text-[#1F2421] font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Відкрити матеріал повністю</span>
+                            <i class="fa-solid fa-book-open"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. БЛОК 1: КОНЦЕПЦІЯ МЕДІА ТА ВІТАЛЬНЕ СЛОВО ВІД РЕДАКЦІЇ -->
+    <section id="concept" class="section-padding py-20 bg-[#ECE8DF] border-y border-[#DDD7CC] relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+                <span class="text-[#2D5A3F] font-bold text-xs uppercase tracking-[0.2em]">Маніфест та стратегія</span>
+                <h2 class="font-display font-black text-3xl sm:text-4xl text-[#1F2421] mt-2 mb-4">
+                    Концепція медіа «ПУЛЬС АРЕНИ»
+                </h2>
+                <p class="text-[#5C635E] text-sm sm:text-base">
+                    Чому сучасному інформаційному простору потрібне якісне спортивне медіа та яку суспільну цінність ми створюємо для аудиторії та інвесторів.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start reveal">
+                <!-- Вітальне слово від редакції -->
+                <div class="lg:col-span-5 glass rounded-3xl p-7 sm:p-8 border border-[#DDD7CC]">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#2D5A3F] to-[#B85D3B] p-0.5">
+                            <div class="w-full h-full bg-[#FDFCFA] rounded-[14px] flex items-center justify-center text-[#2D5A3F] text-xl font-black">
+                                <i class="fa-solid fa-feather-pointed"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-[#1F2421]">Слово редакції</h3>
+                            <p class="text-xs text-[#B85D3B] font-semibold">Засновниця та головна редакторка проєкту</p>
+                        </div>
+                    </div>
+
+                    <blockquote class="space-y-4 text-sm sm:text-base text-[#5C635E] leading-relaxed">
+                        <p>
+                            «Вітаємо на платформі <strong class="text-[#1F2421]">«ПУЛЬС АРЕНИ»</strong>! Коли ми задумували це медіа на факультеті журналістики, то поставили собі одне запитання: <em class="text-[#1F2421]">чому більшість спортивних новин в Україні зводяться до сухих турнірних таблиць, скандалів у роздягальнях або реклами беттінгу?</em>
+                        </p>
+                        <p>
+                            Ми вирішили змінити правила гри. Наш проєкт створений для покоління, яке сприймає спорт як стиль життя, спосіб ментального відновлення та простір рівних можливостей. Ми поєднали стандарти класичної аналітичної журналістики з динамікою TikTok, Telegram та подкастів.
+                        </p>
+                        <p class="text-[#1F2421] font-medium border-l-3 border-[#2D5A3F] pl-4 bg-[#E4ECE6]/60 py-2.5 pr-3 rounded-r-xl">
+                            Для інвестора «ПУЛЬС АРЕНИ» — це екосистема з високою довірою лояльної аудиторії, нативними спецпроєктами та масштабованою моделлю конвергентної редакції».
+                        </p>
+                    </blockquote>
+
+                    <div class="mt-6 pt-5 border-t border-[#DDD7CC] flex items-center justify-between text-xs text-[#5C635E]">
+                        <span>Статус: Готово до масштабування</span>
+                        <span class="text-[#2D5A3F] font-bold"><i class="fa-solid fa-shield-halved mr-1"></i>Етичний кодекс Журналіста</span>
+                    </div>
+                </div>
+
+                <!-- Інтерактивні таби (перемикачі на JS) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Кнопки перемикання -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="concept-tabs">
+                        <button data-tab="audience" class="concept-tab active glass px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer">
+                            <i class="fa-solid fa-users text-[#2D5A3F] text-lg mb-1.5 block"></i>
+                            <span class="font-display font-bold text-xs sm:text-sm block text-[#1F2421]">Цільова аудиторія</span>
+                        </button>
+                        <button data-tab="typology" class="concept-tab glass px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer">
+                            <i class="fa-solid fa-layer-group text-[#B85D3B] text-lg mb-1.5 block"></i>
+                            <span class="font-display font-bold text-xs sm:text-sm block text-[#1F2421]">Типологія медіа</span>
+                        </button>
+                        <button data-tab="social-impact" class="concept-tab glass px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer">
+                            <i class="fa-solid fa-heart-pulse text-[#2D5A3F] text-lg mb-1.5 block"></i>
+                            <span class="font-display font-bold text-xs sm:text-sm block text-[#1F2421]">Суспільна користь</span>
+                        </button>
+                        <button data-tab="expertise" class="concept-tab glass px-4 py-3.5 rounded-2xl text-left transition-all cursor-pointer">
+                            <i class="fa-solid fa-microscope text-[#B85D3B] text-lg mb-1.5 block"></i>
+                            <span class="font-display font-bold text-xs sm:text-sm block text-[#1F2421]">Редакційні стандарти</span>
+                        </button>
+                    </div>
+
+                    <!-- Контент табів -->
+                    <div id="concept-content" class="glass rounded-3xl p-7 sm:p-8 border border-[#DDD7CC] min-h-[310px] flex flex-col justify-between">
+                        <!-- Динамічно оновлюється через JS, за замовчуванням завантажений 1-й таб -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. БЛОК 2: РУБРИКИ МЕДІА -->
+    <section id="rubrics" class="section-padding py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4 reveal">
+                <div>
+                    <span class="text-[#B85D3B] font-bold text-xs uppercase tracking-[0.2em]">Архітектура контенту</span>
+                    <h2 class="font-display font-black text-3xl sm:text-4xl text-[#1F2421] mt-2">
+                        5 ключових рубрик видання
+                    </h2>
+                </div>
+                <p class="text-[#5C635E] text-sm max-w-md">
+                    Кожна рубрика закриває конкретний запит читача: від глибокої психології великого спорту до практичних порад для бігунів-аматорів.
+                </p>
+            </div>
+
+            <!-- Сітка 5 рубрик -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
+                <!-- Рубрика 1 -->
+                <div class="rubric-card glass rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-[#E4ECE6] text-[#2D5A3F] flex items-center justify-center text-xl mb-5">
+                            <i class="fa-solid fa-clapperboard"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-xl text-[#1F2421]">За лаштунками гри</h3>
+                            <span class="text-xs font-mono text-[#5C635E] font-bold">01</span>
+                        </div>
+                        <p class="text-sm text-[#5C635E] leading-relaxed mb-5">
+                            Глибокі портретні інтерв’ю, репортажі з тренувальних баз, історії тренерів, фізіотерапевтів та людей, які залишаються поза кадром телетрансляцій.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-[#DDD7CC] flex items-center justify-between">
+                        <span class="text-xs text-[#2D5A3F] font-bold">Формат: Лонгріди, відеопортрети</span>
+                        <button onclick="filterAndScroll('Лонгріди')" class="text-xs font-semibold text-[#1F2421] hover:text-[#2D5A3F] underline cursor-pointer">Дивитись тексти →</button>
+                    </div>
+                </div>
+
+                <!-- Рубрика 2 -->
+                <div class="rubric-card glass rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-[#EFE6DC] text-[#B85D3B] flex items-center justify-center text-xl mb-5">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-xl text-[#1F2421]">Психологія перемоги</h3>
+                            <span class="text-xs font-mono text-[#5C635E] font-bold">02</span>
+                        </div>
+                        <p class="text-sm text-[#5C635E] leading-relaxed mb-5">
+                            Ментальна стійкість під тиском трибун, подолання синдрому самозванця, профілактика емоційного вигорання та психологія командної взаємодії.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-[#DDD7CC] flex items-center justify-between">
+                        <span class="text-xs text-[#B85D3B] font-bold">Формат: Колонки експертів, розбори</span>
+                        <button onclick="filterAndScroll('Інтерв’ю')" class="text-xs font-semibold text-[#1F2421] hover:text-[#B85D3B] underline cursor-pointer">Дивитись тексти →</button>
+                    </div>
+                </div>
+
+                <!-- Рубрика 3 -->
+                <div class="rubric-card glass rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-[#E4ECE6] text-[#2D5A3F] flex items-center justify-center text-xl mb-5">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-xl text-[#1F2421]">КіберАрена</h3>
+                            <span class="text-xs font-mono text-[#5C635E] font-bold">03</span>
+                        </div>
+                        <p class="text-sm text-[#5C635E] leading-relaxed mb-5">
+                            Аналітика мейджор-турнірів з CS2 та Dota 2, українські команди на світовій сцені, кібергігієна, реакція та економіка індустрії відеоігор.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-[#DDD7CC] flex items-center justify-between">
+                        <span class="text-xs text-[#2D5A3F] font-bold">Формат: Мультимедіа, стрім-огляди</span>
+                        <button onclick="filterAndScroll('Мультимедіа')" class="text-xs font-semibold text-[#1F2421] hover:text-[#2D5A3F] underline cursor-pointer">Дивитись тексти →</button>
+                    </div>
+                </div>
+
+                <!-- Рубрика 4 -->
+                <div class="rubric-card glass rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-[#EFE6DC] text-[#B85D3B] flex items-center justify-center text-xl mb-5">
+                            <i class="fa-solid fa-person-running"></i>
+                        </div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-xl text-[#1F2421]">Рух без бар'єрів</h3>
+                            <span class="text-xs font-mono text-[#5C635E] font-bold">04</span>
+                        </div>
+                        <p class="text-sm text-[#5C635E] leading-relaxed mb-5">
+                            Аматорські бігові спільноти, інклюзивні спортивні ініціативи, адаптивний спорт та фізична реабілітація українських захисників і захисниць.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-[#DDD7CC] flex items-center justify-between">
+                        <span class="text-xs text-[#B85D3B] font-bold">Формат: Спецрепортажі, гіди</span>
+                        <button onclick="filterAndScroll('Лонгріди')" class="text-xs font-semibold text-[#1F2421] hover:text-[#B85D3B] underline cursor-pointer">Дивитись тексти →</button>
+                    </div>
+                </div>
+
+                <!-- Рубрика 5 -->
+                <div class="rubric-card glass rounded-3xl p-7 md:col-span-2 lg:col-span-2 flex flex-col justify-between bg-gradient-to-br from-[#FDFCFA] to-[#EFE6DC]/70">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-[#E4ECE6] text-[#2D5A3F] flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-chart-pie"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-[#EFE6DC] text-xs font-mono font-bold text-[#B85D3B]">05 • DATA JOURNALISM</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-[#1F2421] mb-2">Фактчек і гроші</h3>
+                        <p class="text-sm sm:text-base text-[#5C635E] leading-relaxed mb-5">
+                            Спортивна економіка без ілюзій: скільки коштує підготовка олімпійця, як працюють спонсорські контракти, та наукове спростування популярних фітнес-міфів про БАДи, «чудо-дієти» і травматичні методики тренувань.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-[#DDD7CC] flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-[#2D5A3F] font-bold">Формат: Дата-аналітика, інфографіка, розслідування</span>
+                        <button onclick="filterAndScroll('Аналітика')" class="text-xs font-semibold text-[#1F2421] hover:text-[#2D5A3F] underline cursor-pointer">Переглянути дослідження →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. БЛОК 3: НАПРАЦЮВАННЯ РЕДАКЦІЇ ВПРОДОВЖ СЕМЕСТРУ (ПОРТФОЛІО МАТЕРІАЛІВ) -->
+    <section id="portfolio" class="section-padding py-20 bg-[#ECE8DF] border-y border-[#DDD7CC]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6 reveal">
+                <div>
+                    <span class="text-[#2D5A3F] font-bold text-xs uppercase tracking-[0.2em]">Редакційний портфель</span>
+                    <h2 class="font-display font-black text-3xl sm:text-4xl text-[#1F2421] mt-2">
+                        Напрацювання впродовж семестру
+                    </h2>
+                    <p class="text-[#5C635E] text-sm mt-2 max-w-2xl">
+                        Усі журналістські матеріали, створені під час навчання: натисніть на будь-яку публікацію, щоб прочитати повний текст, оцінити структуру ліду та поділитися.
+                    </p>
+                </div>
+
+                <!-- Фільтр за форматами на JS -->
+                <div class="flex flex-wrap gap-2" id="portfolio-filters">
+                    <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass border border-[#DDD7CC] transition-all cursor-pointer">
+                        Усі матеріали (6)
+                    </button>
+                    <button data-filter="Лонгріди" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass border border-[#DDD7CC] text-[#5C635E] hover:text-[#1F2421] transition-all cursor-pointer">
+                        Лонгріди
+                    </button>
+                    <button data-filter="Інтерв’ю" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass border border-[#DDD7CC] text-[#5C635E] hover:text-[#1F2421] transition-all cursor-pointer">
+                        Інтерв’ю
+                    </button>
+                    <button data-filter="Мультимедіа" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass border border-[#DDD7CC] text-[#5C635E] hover:text-[#1F2421] transition-all cursor-pointer">
+                        Мультимедіа
+                    </button>
+                    <button data-filter="Аналітика" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass border border-[#DDD7CC] text-[#5C635E] hover:text-[#1F2421] transition-all cursor-pointer">
+                        Аналітика
+                    </button>
+                </div>
+            </div>
+
+            <!-- Контейнер карток статей (генерується та фільтрується JS) -->
+            <div id="articles-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-7 reveal">
+                <!-- Картки підвантажуються скриптом -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. КОНВЕРГЕНТНА РЕДАКЦІЯ ТА КАНАЛИ ПРОСУВАННЯ (MEDIA KIT & SMM) -->
+    <section id="convergence" class="section-padding py-20 relative overflow-hidden">
+        <div class="glow-orb w-96 h-96 bg-[#2D5A3F]/10 top-1/3 left-1/2 -translate-x-1/2"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+                <span class="text-[#B85D3B] font-bold text-xs uppercase tracking-[0.2em]">Модель 360° • Мультиплатформність</span>
+                <h2 class="font-display font-black text-3xl sm:text-4xl text-[#1F2421] mt-2 mb-4">
+                    Як працює наша конвергентна редакція
+                </h2>
+                <p class="text-[#5C635E] text-sm sm:text-base">
+                    Один інфопривід — 5 унікальних форматів адаптації під поведінку аудиторії на кожній платформі. Оберіть канал комунікації нижче, щоб побачити нашу SMM-стратегію в дії.
+                </p>
+            </div>
+
+            <!-- Схема конвергентного циклу -->
+            <div class="glass rounded-3xl p-6 sm:p-8 border border-[#DDD7CC] mb-10 reveal">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[#DDD7CC]">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-[#2D5A3F] text-[#FDFCFA] flex items-center justify-center font-black text-xl shrink-0">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs uppercase tracking-wider text-[#B85D3B] font-bold">Приклад інфоприводу</span>
+                            <h3 class="font-display font-bold text-lg sm:text-xl text-[#1F2421]">
+                                «Реабілітація ветеранів через адаптивний кросфіт та біг у Львові та Києві»
+                            </h3>
+                        </div>
+                    </div>
+                    <span class="px-4 py-2 rounded-xl bg-[#E4ECE6] text-xs font-mono font-bold text-[#2D5A3F] shrink-0">
+                        Охоплення кейсу: ~32 400 переглядів
+                    </span>
+                </div>
+
+                <!-- Інтерактивний вибір платформ конвергенції -->
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 my-6" id="platform-selector">
+                    <button data-platform="web" class="platform-btn active p-4 rounded-2xl border border-[#2D5A3F] bg-[#E4ECE6] text-left transition-all cursor-pointer">
+                        <i class="fa-solid fa-globe text-[#2D5A3F] text-xl mb-2 block"></i>
+                        <div class="font-display font-bold text-sm text-[#1F2421]">Вебсайт</div>
+                        <div class="text-[11px] text-[#5C635E]">Лонгрід + Інфографіка</div>
+                    </button>
+                    <button data-platform="telegram" class="platform-btn p-4 rounded-2xl border border-[#DDD7CC] bg-[#F5F3EE] hover:border-[#2D5A3F]/50 text-left transition-all cursor-pointer">
+                        <i class="fa-brands fa-telegram text-[#2D5A3F] text-xl mb-2 block"></i>
+                        <div class="font-display font-bold text-sm text-[#1F2421]">Telegram</div>
+                        <div class="text-[11px] text-[#5C635E]">Картки + Опитування</div>
+                    </button>
+                    <button data-platform="tiktok" class="platform-btn p-4 rounded-2xl border border-[#DDD7CC] bg-[#F5F3EE] hover:border-[#2D5A3F]/50 text-left transition-all cursor-pointer">
+                        <i class="fa-brands fa-tiktok text-[#B85D3B] text-xl mb-2 block"></i>
+                        <div class="font-display font-bold text-sm text-[#1F2421]">TikTok / Reels</div>
+                        <div class="text-[11px] text-[#5C635E]">Вертикальне відео 45с</div>
+                    </button>
+                    <button data-platform="youtube" class="platform-btn p-4 rounded-2xl border border-[#DDD7CC] bg-[#F5F3EE] hover:border-[#2D5A3F]/50 text-left transition-all cursor-pointer">
+                        <i class="fa-brands fa-youtube text-[#B85D3B] text-xl mb-2 block"></i>
+                        <div class="font-display font-bold text-sm text-[#1F2421]">YouTube</div>
+                        <div class="text-[11px] text-[#5C635E]">Мінідок 15 хв</div>
+                    </button>
+                    <button data-platform="spotify" class="platform-btn col-span-2 sm:col-span-1 p-4 rounded-2xl border border-[#DDD7CC] bg-[#F5F3EE] hover:border-[#2D5A3F]/50 text-left transition-all cursor-pointer">
+                        <i class="fa-brands fa-spotify text-[#2D5A3F] text-xl mb-2 block"></i>
+                        <div class="font-display font-bold text-sm text-[#1F2421]">Spotify / Apple</div>
+                        <div class="text-[11px] text-[#5C635E]">Аудіоверсія + Подкаст</div>
+                    </button>
+                </div>
+
+                <!-- Детальний прев'ю-бокс обраної платформи -->
+                <div id="platform-preview" class="bg-[#F5F3EE] rounded-2xl p-6 border border-[#DDD7CC]">
+                    <!-- Заповнюється через JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. ІНТЕРАКТИВНИЙ БЛОК ВЗАЄМОДІЇ З АУДИТОРІЄЮ (ОПИТУВАННЯ + ФОРМА) -->
+    <section id="community" class="section-padding py-20 bg-[#ECE8DF] border-t border-[#DDD7CC]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-8 reveal">
+                <!-- Ліва колонка: Інтерактивне голосування читачів -->
+                <div class="lg:col-span-6 glass rounded-3xl p-7 sm:p-8 border border-[#DDD7CC] flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFE6DC] text-[#B85D3B] text-xs font-bold mb-4">
+                            <i class="fa-solid fa-square-poll-vertical"></i>
+                            <span>ГОЛОСУВАННЯ ЧИТАЧІВ</span>
+                        </div>
+                        <h3 class="font-display font-black text-2xl text-[#1F2421] mb-2">
+                            Яку тему дослідити в наступному спецвипуску?
+                        </h3>
+                        <p class="text-sm text-[#5C635E] mb-6">
+                            Ми формуємо редакційний план разом зі спільнотою. Оберіть варіант, щоб побачити результати в реальному часі:
+                        </p>
+
+                        <div id="poll-options" class="space-y-3.5">
+                            <!-- Варіанти генеруються JS -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-[#DDD7CC] flex items-center justify-between text-xs text-[#5C635E]">
+                        <span>Усього голосів: <strong id="total-votes" class="text-[#1F2421]">342</strong></span>
+                        <span id="poll-status" class="text-[#2D5A3F] font-bold">Оберіть один із варіантів</span>
+                    </div>
+                </div>
+
+                <!-- Права колонка: Форма зворотного зв'язку / Підписки / Експертів -->
+                <div class="lg:col-span-6 glass rounded-3xl p-7 sm:p-8 border border-[#DDD7CC]">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E4ECE6] text-[#2D5A3F] text-xs font-bold mb-4">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>КОМУНІКАЦІЯ З РЕДАКЦІЄЮ</span>
+                    </div>
+                    <h3 class="font-display font-black text-2xl text-[#1F2421] mb-2">
+                        Запропонуй тему або стань експертом
+                    </h3>
+                    <p class="text-sm text-[#5C635E] mb-6">
+                        Маєте історію про локальний спортивний клуб, хочете стати спікером або підписатися на тижневий дайджест без спаму? Заповніть форму нижче.
+                    </p>
+
+                    <form id="editorial-form" class="space-y-4">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="user-name" class="block text-xs font-semibold text-[#1F2421] mb-1.5">Ваше ім’я *</label>
+                                <input type="text" id="user-name" required placeholder="Олександр Ковальчук"
+                                    class="w-full px-4 py-3 rounded-xl bg-[#F5F3EE] border border-[#DDD7CC] text-[#1F2421] text-sm focus:outline-none focus:border-[#2D5A3F] transition-colors">
+                            </div>
+                            <div>
+                                <label for="user-email" class="block text-xs font-semibold text-[#1F2421] mb-1.5">Email або Telegram *</label>
+                                <input type="text" id="user-email" required placeholder="@username або email@ukr.net"
+                                    class="w-full px-4 py-3 rounded-xl bg-[#F5F3EE] border border-[#DDD7CC] text-[#1F2421] text-sm focus:outline-none focus:border-[#2D5A3F] transition-colors">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="user-role" class="block text-xs font-semibold text-[#1F2421] mb-1.5">Мета звернення</label>
+                            <select id="user-role" class="w-full px-4 py-3 rounded-xl bg-[#F5F3EE] border border-[#DDD7CC] text-[#1F2421] text-sm focus:outline-none focus:border-[#2D5A3F] transition-colors">
+                                <option value="topic">Запропонувати тему для репортажу / розслідування</option>
+                                <option value="expert">Стати експертом (лікар, тренер, психолог, атлет)</option>
+                                <option value="investor">Запит на партнерство / інвестиційну презентацію</option>
+                                <option value="digest">Підписатися на щотижневий дайджест</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="user-message" class="block text-xs font-semibold text-[#1F2421] mb-1.5">Ваше повідомлення або ідея *</label>
+                            <textarea id="user-message" rows="3" required placeholder="Опишіть коротко вашу ідею або залиште коментар для редакції..."
+                                class="w-full px-4 py-3 rounded-xl bg-[#F5F3EE] border border-[#DDD7CC] text-[#1F2421] text-sm focus:outline-none focus:border-[#2D5A3F] transition-colors resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full btn-forest py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                            <span>Надіслати в редакцію «ПУЛЬС АРЕНИ»</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. ФУТЕР (FOOTER) -->
+    <footer class="bg-[#1F2421] text-[#ECE8DF] border-t border-[#DDD7CC] pt-16 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+                <!-- Колонка 1: Бренд -->
+                <div class="space-y-4">
+                    <a href="#" class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2D5A3F] to-[#B85D3B] flex items-center justify-center text-[#FDFCFA] font-black text-lg">
+                            <i class="fa-solid fa-wave-square"></i>
+                        </div>
+                        <span class="font-display font-black text-lg text-[#FDFCFA]">
+                            ПУЛЬС <span class="text-[#8EB69B]">АРЕНИ</span>
+                        </span>
+                    </a>
+                    <p class="text-xs sm:text-sm text-[#B7BDB9] leading-relaxed">
+                        Незалежне конвергентне спортивне медіа. Пишемо про людей, психологію перемог, кіберспорт та здоровий рух без клікбейту та токсичності.
+                    </p>
+                    <div class="flex items-center gap-3 pt-1">
+                        <a href="#convergence" aria-label="Telegram" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#ECE8DF] hover:bg-[#2D5A3F] transition-all">
+                            <i class="fa-brands fa-telegram"></i>
+                        </a>
+                        <a href="#convergence" aria-label="Instagram" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#ECE8DF] hover:bg-[#B85D3B] transition-all">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#convergence" aria-label="TikTok" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#ECE8DF] hover:bg-[#2D5A3F] transition-all">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                        <a href="#convergence" aria-label="YouTube" class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-[#ECE8DF] hover:bg-[#B85D3B] transition-all">
+                            <i class="fa-brands fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Колонка 2: Розділи -->
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-[#FDFCFA] mb-4">Навігація</h4>
+                    <ul class="space-y-2.5 text-sm text-[#B7BDB9]">
+                        <li><a href="#concept" class="hover:text-[#8EB69B] transition-colors">Концепція та маніфест</a></li>
+                        <li><a href="#rubrics" class="hover:text-[#8EB69B] transition-colors">Рубрики видання</a></li>
+                        <li><a href="#portfolio" class="hover:text-[#8EB69B] transition-colors">Семестрові роботи</a></li>
+                        <li><a href="#convergence" class="hover:text-[#8EB69B] transition-colors">Конвергентна редакція</a></li>
+                    </ul>
+                </div>
+
+                <!-- Колонка 3: Редакційна політика -->
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-[#FDFCFA] mb-4">Стандарти медіа</h4>
+                    <ul class="space-y-2.5 text-sm text-[#B7BDB9]">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#8EB69B] text-xs"></i> Перевірка фактів у 2+ джерелах</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#8EB69B] text-xs"></i> Нульова толерантність до джинси</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#8EB69B] text-xs"></i> Коректна термінологія інклюзії</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-[#8EB69B] text-xs"></i> Чітке маркування реклами</li>
+                    </ul>
+                </div>
+
+                <!-- Колонка 4: Про проєкт -->
+                <div class="rounded-2xl p-5 bg-white/5 border border-white/10">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#E29578] block mb-1">Навчальний стартап</span>
+                    <p class="text-xs text-[#B7BDB9] leading-relaxed mb-3">
+                        Проєкт створено в межах курсу з новітніх медіа та журналістської майстерності. Підготовлено до захисту на заліку.
+                    </p>
+                    <button onclick="openMediaKitModal()" class="text-xs font-bold text-[#8EB69B] hover:underline cursor-pointer">
+                        Відкрити інвестиційну картку →
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8D9490]">
+                <p>© 2026 «ПУЛЬС АРЕНИ» (PULSE ARENA). Усі права захищено. Факультет журналістики.</p>
+                <p>Дизайн та розробка: Анастасія Столярова</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНЕ ВІКНО ДЛЯ ЧИТАННЯ СТАТТІ (POP-UP НА JS) -->
+    <div id="article-modal" class="modal-backdrop fixed inset-0 z-[80] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="modal-content bg-[#FDFCFA] border border-[#DDD7CC] rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+            <!-- Верхня панель модалки -->
+            <div class="sticky top-0 z-20 bg-[#FDFCFA]/95 backdrop-blur-md px-6 py-4 border-b border-[#DDD7CC] flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-rubric" class="px-3 py-1 rounded-lg bg-[#E4ECE6] text-[#2D5A3F] text-xs font-bold">Рубрика</span>
+                    <span id="modal-format" class="px-2.5 py-1 rounded-lg bg-[#EFE6DC] text-[#B85D3B] text-xs font-semibold">Формат</span>
+                </div>
+                <button onclick="closeArticleModal()" aria-label="Закрити статтю" class="w-9 h-9 rounded-xl bg-[#F5F3EE] hover:bg-[#ECE8DF] text-[#5C635E] hover:text-[#1F2421] flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Тіло статті -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-[#5C635E] mb-3">
+                        <span id="modal-date"><i class="fa-regular fa-calendar mr-1.5 text-[#B85D3B]"></i>Дата</span>
+                        <span id="modal-readtime"><i class="fa-regular fa-clock mr-1.5 text-[#2D5A3F]"></i>Час читання</span>
+                        <span id="modal-author"><i class="fa-regular fa-user mr-1.5 text-[#B85D3B]"></i>Автор</span>
+                    </div>
+                    <h2 id="modal-title" class="font-display font-black text-2xl sm:text-3xl text-[#1F2421] leading-tight">
+                        Заголовок статті
+                    </h2>
+                </div>
+
+                <!-- Лід (вступний абзац) -->
+                <p id="modal-lead" class="text-base sm:text-lg font-medium text-[#1F2421] border-l-4 border-[#2D5A3F] pl-4 py-2 bg-[#F5F3EE] rounded-r-xl">
+                    Лід матеріалу...
+                </p>
+
+                <!-- Основний текст статті -->
+                <div id="modal-body" class="space-y-4 text-sm sm:text-base text-[#5C635E] leading-relaxed">
+                    <!-- Динамічний контент -->
+                </div>
+
+                <!-- Цитата експерта -->
+                <div class="rounded-2xl bg-[#EFE6DC]/75 p-5 border border-[#B85D3B]/30">
+                    <div class="flex items-center gap-2 text-[#B85D3B] text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-quote-left"></i>
+                        <span>Коментар експерта</span>
+                    </div>
+                    <p id="modal-quote" class="text-sm sm:text-base italic text-[#1F2421] mb-2">«Цитата...»</p>
+                    <p id="modal-expert" class="text-xs font-bold text-[#2D5A3F]">— Ім'я експерта, посада</p>
+                </div>
+
+                <!-- Панель реакцій та поширення -->
+                <div class="pt-5 border-t border-[#DDD7CC] flex flex-wrap items-center justify-between gap-4">
+                    <button id="modal-like-btn" onclick="toggleArticleLike()" class="px-5 py-2.5 rounded-xl bg-[#F5F3EE] border border-[#DDD7CC] hover:border-[#2D5A3F] text-sm font-semibold text-[#1F2421] flex items-center gap-2 transition-all cursor-pointer">
+                        <i id="modal-like-icon" class="fa-regular fa-heart text-[#B85D3B]"></i>
+                        <span>Корисний матеріал</span>
+                        <span id="modal-likes-count" class="px-2 py-0.5 rounded-md bg-[#E4ECE6] text-[#2D5A3F] text-xs font-bold">0</span>
+                    </button>
+
+                    <button onclick="copyArticleLink()" class="btn-outline px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-share-nodes text-[#2D5A3F]"></i>
+                        <span>Поділитися посиланням</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНЕ ВІКНО MEDIA KIT ДЛЯ ІНВЕСТОРІВ -->
+    <div id="mediakit-modal" class="modal-backdrop fixed inset-0 z-[85] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="modal-content bg-[#FDFCFA] border border-[#DDD7CC] rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative">
+            <div class="flex items-center justify-between pb-4 border-b border-[#DDD7CC] mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-[#B85D3B]">Pitch Deck • Інвестиційна пропозиція</span>
+                    <h3 class="font-display font-black text-2xl text-[#1F2421]">Media Kit «ПУЛЬС АРЕНИ»</h3>
+                </div>
+                <button onclick="closeMediaKitModal()" class="w-9 h-9 rounded-xl bg-[#F5F3EE] hover:bg-[#ECE8DF] text-[#5C635E] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5 text-sm text-[#5C635E]">
+                <p>
+                    <strong class="text-[#1F2421]">«ПУЛЬС АРЕНИ»</strong> — це масштабована бізнес-модель сучасного нішевого медіа з низьким порогом входу та високою залученістю платоспроможної аудиторії (18–35 років).
+                </p>
+
+                <div class="grid sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-2xl bg-[#F5F3EE] border border-[#DDD7CC]">
+                        <div class="text-xs text-[#B85D3B] font-bold">Монетизація №1</div>
+                        <div class="font-display font-bold text-[#1F2421] mt-1">Нативні спецпроєкти</div>
+                        <p class="text-xs text-[#5C635E] mt-1">Колаборації зі спортивними брендами, клініками реабілітації та IT-компаніями.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F5F3EE] border border-[#DDD7CC]">
+                        <div class="text-xs text-[#B85D3B] font-bold">Монетизація №2</div>
+                        <div class="font-display font-bold text-[#1F2421] mt-1">Спільнота та івенти</div>
+                        <p class="text-xs text-[#5C635E] mt-1">Організація благодійних забігів, лекторіїв зі спортивними психологами та турнірів.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-[#F5F3EE] border border-[#DDD7CC]">
+                        <div class="text-xs text-[#B85D3B] font-bold">Монетизація №3</div>
+                        <div class="font-display font-bold text-[#1F2421] mt-1">Гранти та Patreon</div>
+                        <p class="text-xs text-[#5C635E] mt-1">Підтримка суспільно важливих розслідувань та інклюзивних проєктів.</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#E4ECE6] border border-[#2D5A3F]/25 text-xs sm:text-sm text-[#1F2421]">
+                    <strong class="text-[#2D5A3F]">Унікальна торгова пропозиція (УТП):</strong> 100% етичний контент без реклами азартних ігор, що відкриває доступ до співпраці з міжнародними фондами та відповідальними брендами.
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button onclick="closeMediaKitModal()" class="btn-outline px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">Закрити</button>
+                    <a href="#community" onclick="closeMediaKitModal()" class="btn-forest px-5 py-2.5 rounded-xl text-xs sm:text-sm">Зв’язатися з редакцією</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- СКРИПТИ ЛОГІКИ ТА ІНТЕРАКТИВНОСТІ -->
+    <script>
+        // ==========================================
+        // 1. БАЗА ДАНИХ КОНЦЕПЦІЇ (ТАБИ)
+        // ==========================================
+        const conceptData = {
+            audience: {
+                badge: "Портрет читача",
+                title: "Цільова аудиторія: свідоме покоління 18–35+",
+                description: "Наше ядро — активна молодь, студенти, айтівці, аматори бігових та фітнес-клубів, вболівальники українських збірних та геймери, які шукають глибину замість поверхневих заголовків.",
+                points: [
+                    "Молодь 18–25 років: цікавиться кіберспортом, трендами фітнесу та швидкими відеоформатами.",
+                    "Аудиторія 26–38 років: цінує доказову медицину, профілактику травм та історії людської стійкості.",
+                    "Ветеранська та волонтерська спільнота: запит на матеріали про адаптивний спорт і фізичне відновлення."
+                ],
+                metric: "78% аудиторії читають медіа зі смартфонів у дорозі чи після тренувань"
+            },
+            typology: {
+                badge: "Типологія медіа",
+                title: "Нішове конвергентне онлайн-видання",
+                description: "За типологією медіа «ПУЛЬС АРЕНИ» є спеціалізованим тематичним інтернет-виданням із мультимедійною подачею, що поєднує аналітичну журналістику та сучасний сторітелінг.",
+                points: [
+                    "За характером аудиторії: спеціалізоване (орієнтоване на спортивну та навколоспортивну спільноту).",
+                    "За технологією поширення: конвергентна платформа (Веб + Telegram + TikTok + YouTube + Подкасти).",
+                    "За редакційною політикою: незалежне суспільно відповідальне медіа (Quality Media)."
+                ],
+                metric: "Модель дистрибуції: 1 тема = 5 адаптованих медіапродуктів"
+            },
+            "social-impact": {
+                badge: "Суспільна місія",
+                title: "Які проблеми суспільства вирішує проєкт?",
+                description: "Спорт в Україні сьогодні — це не лише розвага, а потужний інструмент реабілітації, єднання громади та підтримки ментального здоров'я під час війни.",
+                points: [
+                    "Дестигматизація ментальних проблем: показуємо, що звертатися до психолога нормально навіть для чемпіонів.",
+                    "Популяризація інклюзії: висвітлюємо турніри ветеранів та доступність спортивних майданчиків.",
+                    "Інформаційна гігієна: захищаємо читачів від небезпечних порад псевдотренерів та токсичного клікбейту."
+                ],
+                metric: "Соціальний ефект: формування культури здорового та свідомого вболівання"
+            },
+            expertise: {
+                badge: "Редакційні стандарти",
+                title: "Експертність та доказовий підхід",
+                description: "Жоден матеріал про здоров’я, харчування чи психологію не виходить без верифікації профільним фахівцем. Ми будуємо довіру через прозорість джерел.",
+                points: [
+                    "Пул постійних консультантів: спортивні лікарі, реабілітологи, нутриціологи та психологи.",
+                    "Робота з відкритими даними: аналіз бюджетів федерацій, трансферів та статистики турнірів.",
+                    "Чітке розмежування фактів і авторських колонок."
+                ],
+                metric: "Середній час дочитування лонгрідів на сайті — 4 хв 45 сек"
+            }
+        };
+
+        // ==========================================
+        // 2. БАЗА ДАНИХ СЕМЕСТРОВИХ НАПРАЦЮВАНЬ (6 СТАТЕЙ)
+        // ==========================================
+        const articlesData = [
+            {
+                id: 0,
+                title: "Невидима ціна медалі: чому українські атлети почали відкрито говорити про вигорання",
+                rubric: "Психологія перемоги",
+                format: "Лонгріди",
+                date: "24 листопада 2026",
+                readTime: "7 хв читання",
+                author: "Редакція «Пульс Арени»",
+                likes: 84,
+                liked: false,
+                accentColor: "#2D5A3F",
+                svgType: "pulse",
+                lead: "Десятиліттями в українському спорті панувало правило «терпи і мовчи». Проте нове покоління атлетів змінює культуру: ментальне здоров’я стає таким же пріоритетом, як і фізична форма.",
+                body: [
+                    "Після напруженого олімпійського циклу та постійних тренувань під звуки сирен десятки українських спортсменів зіткнулися з хронічною втомою та втратою мотивації. Раніше про це не прийнято було говорити вголос, щоб не здатися слабким перед тренером чи суперниками.",
+                    "У межах нашого семестрового дослідження ми поспілкувалися з п’ятьма членами національних збірних з легкої атлетики та фехтування. Усі вони підтвердили: робота зі спортивним психологом дозволила їм не лише зберегти кар’єру, а й покращити результати на міжнародних стартах.",
+                    "Сучасна спортивна журналістика має відійти від героїзації виснаження. Справжня сила — вчасно розпізнати межу та екологічно відновитися."
+                ],
+                quote: "«Спортсмен — не робот для здобуття нагород. Коли ми легалізуємо право на втому і страх, атлет перестає витрачати 40% енергії на приховування емоцій і спрямовує її у виступ».",
+                expert: "Олена Савченко, спортивна психологиня, консультантка олімпійської збірної"
+            },
+            {
+                id: 1,
+                title: "Від бліндажа до марафону: як бігові клуби стають простором реабілітації ветеранів",
+                rubric: "Рух без бар'єрів",
+                format: "Лонгріди",
+                date: "18 листопада 2026",
+                readTime: "6 хв читання",
+                author: "Спецкор відділу інклюзії",
+                likes: 112,
+                liked: false,
+                accentColor: "#B85D3B",
+                svgType: "run",
+                lead: "Щосуботи о 9:00 у парках Києва, Львова та Івано-Франківська на пробіжку виходять військові після ампутацій та поранень. Репортаж про те, як спільний темп лікує краще за стіни лікарень.",
+                body: [
+                    "Коли Тарас вперше став на біговий протез, він боявся зробити навіть десять кроків без опори. Сьогодні за його плечима — два півмарафони та власна група підтримки для побратимів у реабілітаційному центрі.",
+                    "Адаптивний спорт в Україні переживає безпрецедентний розвиток. Волонтерські ініціативи та аматорські бігові спільноти безкоштовно залучають професійних тренерів і реабілітологів, щоб допомогти захисникам повернути контроль над власним тілом.",
+                    "Головне завдання нашого медіа — не створювати жалісливі сюжети, а показувати рівних партнерів по тренуванню, які надихають тисячі цивільних."
+                ],
+                quote: "«У спільному забігу стирається межа між цивільними і військовими. Ти просто біжиш поруч, підтримуєш ритм і відчуваєш, що ти знову в команді».",
+                expert: "Ігор Мельник, фізичний терапевт центру реабілітації"
+            },
+            {
+                id: 2,
+                title: "Економіка CS2 в Україні: як кіберспорт перетворився на повноцінну креативну індустрію",
+                rubric: "КіберАрена",
+                format: "Мультимедіа",
+                date: "12 листопада 2026",
+                readTime: "5 хв читання",
+                author: "Оглядач кіберспорту",
+                likes: 69,
+                liked: false,
+                accentColor: "#2D5A3F",
+                svgType: "cyber",
+                lead: "Україномовні трансляції великих турнірів збирають десятки тисяч глядачів одночасно. Розбираємося, хто інвестує в український кіберспорт і скільки коштує підготовка про-гравця.",
+                body: [
+                    "Кіберспорт давно перестав бути просто розвагою у комп’ютерних клубах. Сьогодні це високотехнологічний бізнес із багатомільйонними призовими фондами, власними аналітичними відділами та суворим режимом дня гравців.",
+                    "Ми проаналізували структуру доходів провідних українських студій трансляцій та клубів. Основними джерелами прибутку стали спонсорські інтеграції технологічних брендів, продаж мерчу та медіаправа.",
+                    "Водночас індустрія гостро потребує професійних спортивних журналістів, які розуміють тактику гри та вміють пояснити її широкій аудиторії."
+                ],
+                quote: "«Сучасний кіберспортсмен проводить у залі фізичної підготовки не менше часу, ніж за монітором. Без витривалості неможливо зберігати концентрацію на п'ятій годині фіналу».",
+                expert: "Денис Кравчук, аналітик кіберспортивних турнірів"
+            },
+            {
+                id: 3,
+                title: "5 міфів про спортивне харчування та БАДи, на яких ви втрачаєте гроші та здоров’я",
+                rubric: "Фактчек і гроші",
+                format: "Аналітика",
+                date: "05 листопада 2026",
+                readTime: "6 хв читання",
+                author: "Відділ дата-журналістики",
+                likes: 95,
+                liked: false,
+                accentColor: "#B85D3B",
+                svgType: "data",
+                lead: "«Жироспалювачі», детокс-чаї та мегадози вітамінів: разом із лікарем спортивної медицини перевіряємо найпопулярніші обіцянки фітнес-блогерів з Instagram.",
+                body: [
+                    "Ринок спортивних добавок зростає щороку, а агресивний маркетинг у соцмережах переконує новачків, що без десятка баночок прогрес у залі неможливий.",
+                    "Ми провели фактчек 15 найпопулярніших тверджень із соцмереж та зіставили їх із клінічними протоколами Міжнародного олімпійського комітету. Виявилося, що понад 70% рекламованих «суперфудів» не мають доведеної ефективності.",
+                    "Базовий раціон, повноцінний сон і достатня гідратація забезпечують 90% результату без зайвих витрат."
+                ],
+                quote: "«Жоден L-карнітин не замінить дефіцит калорій і регулярну фізичну активність. Перед прийомом будь-яких добавок необхідно здати аналізи та проконсультуватися з лікарем».",
+                expert: "Д-р Марина Литвин, лікарка спортивної медицини"
+            },
+            {
+                id: 4,
+                title: "Людина за секундоміром: велике інтерв’ю з тренером, який виховав трьох чемпіонів Європи",
+                rubric: "За лаштунками гри",
+                format: "Інтерв’ю",
+                date: "29 жовтня 2026",
+                readTime: "8 хв читання",
+                author: "Головна редакторка",
+                likes: 77,
+                liked: false,
+                accentColor: "#2D5A3F",
+                svgType: "interview",
+                lead: "Про роботу в дитячо-юнацьких спортивних школах, пошук талантів у маленьких містечках та те, як не зламати дитину амбіціями батьків.",
+                body: [
+                    "Ми зустрілися на стадіоні о 7-й ранку, коли бігові доріжки ще вкриті ранковим туманом. Віктор Петрович тренує вже 28 років, але веде конспекти тренувань у сучасному додатку та вивчає біомеханіку руху за відеоаналізом.",
+                    "У відвертій розмові тренер розповів, чому багато обдарованих підлітків залишають спорт у 16 років і як держава та приватний бізнес можуть підтримати регіональні ДЮСШ.",
+                    "Це інтерв’ю — приклад портретної журналістики, де через долю однієї людини розкривається стан цілої галузі."
+                ],
+                quote: "«Моє головне завдання — не вичавити медаль у 15 років, а зробити так, щоб у 25 мій вихованець був здоровим, щасливим і готовим до дорослих рекордів».",
+                expert: "Віктор Бондаренко, заслужений тренер України"
+            },
+            {
+                id: 5,
+                title: "Скільки коштує підготувати олімпійця: інфографіка та бюджетний розбір сезону",
+                rubric: "Фактчек і гроші",
+                format: "Аналітика",
+                date: "21 жовтня 2026",
+                readTime: "5 хв читання",
+                author: "Аналітична група",
+                likes: 63,
+                liked: false,
+                accentColor: "#B85D3B",
+                svgType: "finance",
+                lead: "Екіпірування, закордонні збори, медичний супровід та логістика: ми порахували реальний чек підготовки спортсмена високих досягнень в умовах війни.",
+                body: [
+                    "Коли вболівальники бачать фінал чемпіонату світу, за лаштунками залишаються місяці складної логістики. Через закрите небо дорога на кожен етап Кубка світу займає у наших атлетів до двох діб.",
+                    "На основі відкритих звітів профільних міністерств та опитування менеджерів федерацій ми створили наочну структуру витрат у циклічних та ігрових видах спорту.",
+                    "Прозорість фінансів — ключ до залучення комерційних спонсорів, які хочуть бачити, на що саме спрямовується кожна гривня інвестицій."
+                ],
+                quote: "«Бізнес готовий підтримувати український спорт, коли бачить зрозумілу медійну віддачу, прозору звітність та якісну комунікацію з вболівальниками».",
+                expert: "Артем Гаврилюк, фахівець зі спортивного маркетингу"
+            }
+        ];
+
+        // ==========================================
+        // 3. ДАНІ КОНВЕРГЕНТНОЇ РЕДАКЦІЇ (SMM)
+        // ==========================================
+        const platformsData = {
+            web: {
+                name: "Вебсайт «ПУЛЬС АРЕНИ» (Флагманська платформа)",
+                badge: "Глибина та SEO-трафік",
+                format: "Мультимедійний лонгрід + інтерактивна карта клубів",
+                description: "Повноцінна стаття на 8 000 знаків із коментарями лікарів, фотоісторією ветеранів та інтерактивним переліком безкоштовних адаптивних секцій у 12 містах України.",
+                cta: "Результат: 4 800 унікальних читачів, високе збереження в закладки."
+            },
+            telegram: {
+                name: "Telegram-канал @PulseArena_UA",
+                badge: "Оперативність та ком'юніті",
+                format: "Серія інформаційних карток + інтерактивне опитування",
+                description: "Стислий вижим головного за 60 секунд: 5 слайдів із ключовими тезами статті, пряме посилання на лонгрід та опитування підписників про їхній досвід пробіжок.",
+                cta: "Результат: 64% залученості (ERR), 190 пересилань у дружні чати."
+            },
+            tiktok: {
+                name: "TikTok та Instagram Reels",
+                badge: "Віральне охоплення нової аудиторії",
+                format: "Динамічний вертикальний ролик (45 секунд)",
+                description: "Емоційний хук у перші 3 секунди: кадри спільного старту ветеранів та аматорів, динамічний монтаж під трендовий біт та субтитри з головною цитатою героя.",
+                cta: "Результат: 18 500 переглядів, +420 нових підписників за добу."
+            },
+            youtube: {
+                name: "YouTube-канал «ПУЛЬС АРЕНИ»",
+                badge: "Відеосторітелінг та довіра",
+                format: "Документальний мініфільм / репортаж (14 хвилин)",
+                description: "Атмосферне відео з тренування: живі емоції, інтерв'ю з реабілітологом без студійного офіціозу, таймкоди та посилання на збір для протезування.",
+                cta: "Результат: 6 200 переглядів, 98% позитивних реакцій."
+            },
+            spotify: {
+                name: "Spotify / Apple Podcasts",
+                badge: "Фонове споживання контенту",
+                format: "Аудіоверсія статті + 20-хвилинний подкаст-обговорення",
+                description: "Озвучена редакцією версія матеріалу для тих, хто слухає медіа під час ранкової пробіжки чи за кермом, доповнена розмовою з тренером.",
+                cta: "Результат: 1 400 прослуховувань, висока дослуховуваність до фіналу."
+            }
+        };
+
+        // ==========================================
+        // 4. ДАНІ ОПИТУВАННЯ ЧИТАЧІВ
+        // ==========================================
+        let pollData = [
+            { id: 0, text: "Як влаштований жіночий футбол та баскетбол в Україні: гроші та перспективи", votes: 118 },
+            { id: 1, text: "Біомеханіка бігу: як обрати кросівки та не травмувати коліна новачку", votes: 96 },
+            { id: 2, text: "Студентський спорт у США та Європі проти українських університетських ліг", votes: 84 },
+            { id: 3, text: "Як спортивні бренди створюють екологічну форму з переробленого пластику", votes: 44 }
+        ];
+        let userHasVoted = false;
+        let selectedPollId = null;
+
+        // ==========================================
+        // ІНІЦІАЛІЗАЦІЯ ТА ФУНКЦІЇ ІНТЕРФЕЙСУ
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            // Ініціалізація табів концепції
+            renderConceptTab("audience");
+            setupConceptTabs();
+
+            // Ініціалізація карток напрацювань
+            renderArticles("all");
+            setupPortfolioFilters();
+
+            // Ініціалізація конвергентних платформ
+            renderPlatformPreview("web");
+            setupPlatformSelector();
+
+            // Ініціалізація опитування
+            renderPoll();
+
+            // Анімація лічильників на Hero-екрані
+            animateCounters();
+
+            // Скрол-анімація появи блоків
+            setupScrollReveal();
+
+            // Мобільне меню
+            setupMobileMenu();
+
+            // Обробка форми зворотного зв'язку
+            setupContactForm();
+        });
+
+        // Функція показу красивого сповіщення (Toast)
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById("toast-notification");
+            const toastMsg = document.getElementById("toast-message");
+            const toastIcon = document.getElementById("toast-icon");
+
+            toastMsg.textContent = message;
+            toastIcon.className = isSuccess
+                ? "fa-solid fa-circle-check text-[#2D5A3F] text-lg"
+                : "fa-solid fa-circle-info text-[#B85D3B] text-lg";
+
+            toast.classList.remove("translate-y-24", "opacity-0");
+            setTimeout(() => {
+                toast.classList.add("translate-y-24", "opacity-0");
+            }, 3500);
+        }
+
+        // Мобільне бургер-меню
+        function setupMobileMenu() {
+            const btn = document.getElementById("mobile-menu-btn");
+            const menu = document.getElementById("mobile-menu");
+            const icon = document.getElementById("burger-icon");
+            const links = document.querySelectorAll(".mobile-link");
+
+            btn.addEventListener("click", () => {
+                const isHidden = menu.classList.contains("hidden");
+                menu.classList.toggle("hidden");
+                icon.className = isHidden ? "fa-solid fa-xmark text-xl" : "fa-solid fa-bars text-xl";
+            });
+
+            links.forEach(link => {
+                link.addEventListener("click", () => {
+                    menu.classList.add("hidden");
+                    icon.className = "fa-solid fa-bars text-xl";
+                });
+            });
+        }
+
+        // Анімація лічильників у Hero-секції
+        function animateCounters() {
+            const counters = document.querySelectorAll(".counter");
+            counters.forEach(counter => {
+                const target = +counter.getAttribute("data-target");
+                const duration = 1600;
+                const stepTime = Math.max(Math.floor(duration / target), 25);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += 1;
+                    counter.textContent = current;
+                    if (current >= target) {
+                        counter.textContent = target;
+                        clearInterval(timer);
+                    }
+                }, stepTime);
+            });
+        }
+
+        // Поява блоків при прокрутці
+        function setupScrollReveal() {
+            const reveals = document.querySelectorAll(".reveal");
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            reveals.forEach(el => observer.observe(el));
+        }
+
+        // Логіка табів концепції
+        function setupConceptTabs() {
+            const buttons = document.querySelectorAll(".concept-tab");
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    buttons.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    renderConceptTab(btn.getAttribute("data-tab"));
+                });
+            });
+        }
+
+        function renderConceptTab(key) {
+            const data = conceptData[key];
+            const container = document.getElementById("concept-content");
+
+            const pointsHtml = data.points.map(point => `
+                <li class="flex items-start gap-3 text-sm text-[#5C635E]">
+                    <span class="w-5 h-5 rounded-full bg-[#E4ECE6] text-[#2D5A3F] flex items-center justify-center text-xs shrink-0 mt-0.5">
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <span>${point}</span>
+                </li>
+            `).join("");
+
+            container.innerHTML = `
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-lg bg-[#EFE6DC] text-[#B85D3B] text-xs font-bold uppercase tracking-wider mb-3">
+                        ${data.badge}
+                    </span>
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-[#1F2421] mb-3">
+                        ${data.title}
+                    </h3>
+                    <p class="text-sm sm:text-base text-[#5C635E] mb-5 leading-relaxed">
+                        ${data.description}
+                    </p>
+                    <ul class="space-y-2.5 mb-6">
+                        ${pointsHtml}
+                    </ul>
+                </div>
+                <div class="pt-4 border-t border-[#DDD7CC] flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#2D5A3F]">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <span>${data.metric}</span>
+                </div>
+            `;
+        }
+
+        // Генерація SVG-обкладинки для кожної картки статті у шляхетних природних тонах
+        function generateCardSvg(type, accent) {
+            const secondary = accent === "#2D5A3F" ? "#B85D3B" : "#2D5A3F";
+            if (type === "pulse") {
+                return `<svg viewBox="0 0 320 140" class="w-full h-full">
+                    <circle cx="160" cy="70" r="50" fill="none" stroke="rgba(45, 90, 63, 0.14)" stroke-width="2"/>
+                    <path d="M20 70 L95 70 L115 35 L138 110 L165 20 L190 115 L212 55 L230 70 L300 70" fill="none" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`;
+            }
+            if (type === "run") {
+                return `<svg viewBox="0 0 320 140" class="w-full h-full">
+                    <path d="M20 110 Q 110 110, 160 65 T 300 30" fill="none" stroke="${accent}" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M20 122 Q 120 122, 175 78 T 300 45" fill="none" stroke="${secondary}" stroke-width="2" stroke-dasharray="6 6"/>
+                    <circle cx="245" cy="43" r="6" fill="${accent}"/>
+                </svg>`;
+            }
+            if (type === "cyber") {
+                return `<svg viewBox="0 0 320 140" class="w-full h-full">
+                    <polygon points="160,20 220,55 220,105 160,130 100,105 100,55" fill="none" stroke="${accent}" stroke-width="2.5"/>
+                    <polygon points="160,38 200,62 200,98 160,115 120,98 120,62" fill="rgba(45, 90, 63, 0.08)" stroke="${secondary}" stroke-width="1.5"/>
+                    <circle cx="160" cy="76" r="8" fill="${accent}"/>
+                </svg>`;
+            }
+            return `<svg viewBox="0 0 320 140" class="w-full h-full">
+                <rect x="65" y="75" width="24" height="45" rx="4" fill="${secondary}" opacity="0.45"/>
+                <rect x="105" y="55" width="24" height="65" rx="4" fill="${accent}" opacity="0.75"/>
+                <rect x="145" y="35" width="24" height="85" rx="4" fill="${secondary}"/>
+                <rect x="185" y="48" width="24" height="72" rx="4" fill="${accent}" opacity="0.55"/>
+                <rect x="225" y="22" width="24" height="98" rx="4" fill="${accent}"/>
+            </svg>`;
+        }
+
+        // Рендер сітки напрацювань
+        function renderArticles(filter) {
+            const grid = document.getElementById("articles-grid");
+            const filtered = filter === "all"
+                ? articlesData
+                : articlesData.filter(item => item.format === filter);
+
+            grid.innerHTML = filtered.map(article => `
+                <article class="glass rounded-3xl overflow-hidden border border-[#DDD7CC] hover:border-[#2D5A3F]/50 transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <!-- Ілюстрована шапка картки -->
+                        <div class="h-40 bg-gradient-to-br from-[#EFE6DC] to-[#E4ECE6] relative overflow-hidden border-b border-[#DDD7CC]">
+                            ${generateCardSvg(article.svgType, article.accentColor)}
+                            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-lg bg-[#FDFCFA]/95 backdrop-blur-md text-xs font-bold text-[#2D5A3F] border border-[#DDD7CC]">
+                                ${article.rubric}
+                            </span>
+                            <span class="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-lg bg-[#1F2421]/85 text-[11px] font-semibold text-[#FDFCFA]">
+                                ${article.format}
+                            </span>
+                        </div>
+
+                        <div class="p-6">
+                            <div class="flex items-center gap-3 text-xs text-[#5C635E] mb-2.5">
+                                <span>${article.date}</span>
+                                <span>•</span>
+                                <span class="text-[#B85D3B] font-semibold">${article.readTime}</span>
+                            </div>
+
+                            <h3 class="font-display font-bold text-lg text-[#1F2421] group-hover:text-[#2D5A3F] transition-colors mb-3 line-clamp-2">
+                                ${article.title}
+                            </h3>
+
+                            <p class="text-sm text-[#5C635E] line-clamp-3 leading-relaxed">
+                                ${article.lead}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="px-6 pb-6 pt-2 flex items-center justify-between">
+                        <button onclick="openArticleModal(${article.id})" class="text-sm font-bold text-[#1F2421] group-hover:text-[#2D5A3F] flex items-center gap-2 transition-colors cursor-pointer">
+                            <span>Читати матеріал</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                        <span class="text-xs text-[#5C635E] font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-heart text-[#B85D3B]"></i> ${article.likes}
+                        </span>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function setupPortfolioFilters() {
+            const buttons = document.querySelectorAll(".filter-btn");
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    buttons.forEach(b => {
+                        b.classList.remove("active");
+                        b.classList.add("text-[#5C635E]");
+                    });
+                    btn.classList.add("active");
+                    btn.classList.remove("text-[#5C635E]");
+                    renderArticles(btn.getAttribute("data-filter"));
+                });
+            });
+        }
+
+        // Перехід з картки рубрики до відфільтрованого портфоліо
+        function filterAndScroll(formatName) {
+            const targetBtn = document.querySelector(`.filter-btn[data-filter="${formatName}"]`);
+            if (targetBtn) {
+                targetBtn.click();
+            }
+            document.getElementById("portfolio").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Модальне вікно статті
+        let currentArticleId = null;
+
+        function openArticleModal(id) {
+            const article = articlesData.find(a => a.id === id);
+            if (!article) return;
+
+            currentArticleId = id;
+            document.getElementById("modal-rubric").textContent = article.rubric;
+            document.getElementById("modal-format").textContent = article.format;
+            document.getElementById("modal-date").innerHTML = `<i class="fa-regular fa-calendar mr-1.5 text-[#B85D3B]"></i>${article.date}`;
+            document.getElementById("modal-readtime").innerHTML = `<i class="fa-regular fa-clock mr-1.5 text-[#2D5A3F]"></i>${article.readTime}`;
+            document.getElementById("modal-author").innerHTML = `<i class="fa-regular fa-user mr-1.5 text-[#B85D3B]"></i>${article.author}`;
+            document.getElementById("modal-title").textContent = article.title;
+            document.getElementById("modal-lead").textContent = article.lead;
+
+            document.getElementById("modal-body").innerHTML = article.body
+                .map(p => `<p>${p}</p>`)
+                .join("");
+
+            document.getElementById("modal-quote").textContent = article.quote;
+            document.getElementById("modal-expert").textContent = `— ${article.expert}`;
+            document.getElementById("modal-likes-count").textContent = article.likes;
+
+            const likeIcon = document.getElementById("modal-like-icon");
+            likeIcon.className = article.liked
+                ? "fa-solid fa-heart text-[#B85D3B]"
+                : "fa-regular fa-heart text-[#B85D3B]";
+
+            document.getElementById("article-modal").classList.add("open");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeArticleModal() {
+            document.getElementById("article-modal").classList.remove("open");
+            document.body.style.overflow = "";
+        }
+
+        function toggleArticleLike() {
+            if (currentArticleId === null) return;
+            const article = articlesData.find(a => a.id === currentArticleId);
+            article.liked = !article.liked;
+            article.likes += article.liked ? 1 : -1;
+
+            document.getElementById("modal-likes-count").textContent = article.likes;
+            document.getElementById("modal-like-icon").className = article.liked
+                ? "fa-solid fa-heart text-[#B85D3B]"
+                : "fa-regular fa-heart text-[#B85D3B]";
+
+            // Оновлюємо активний фільтр на сторінці
+            const activeFilter = document.querySelector(".filter-btn.active").getAttribute("data-filter");
+            renderArticles(activeFilter);
+
+            if (article.liked) {
+                showToast("Дякуємо за оцінку журналістського матеріалу!");
+            }
+        }
+
+        function copyArticleLink() {
+            const dummyInput = document.createElement("input");
+            dummyInput.value = window.location.href.split("#")[0] + "#article-" + currentArticleId;
+            document.body.appendChild(dummyInput);
+            dummyInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummyInput);
+            showToast("Посилання на статтю скопійовано в буфер обміну!");
+        }
+
+        // Модалка Media Kit
+        function openMediaKitModal() {
+            document.getElementById("mediakit-modal").classList.add("open");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeMediaKitModal() {
+            document.getElementById("mediakit-modal").classList.remove("open");
+            document.body.style.overflow = "";
+        }
+
+        // Закриття модальних вікон при кліку на фон або клавішу Escape
+        window.addEventListener("click", (e) => {
+            if (e.target.id === "article-modal") closeArticleModal();
+            if (e.target.id === "mediakit-modal") closeMediaKitModal();
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeArticleModal();
+                closeMediaKitModal();
+            }
+        });
+
+        // Конвергентна редакція: вибір платформи
+        function setupPlatformSelector() {
+            const buttons = document.querySelectorAll(".platform-btn");
+            buttons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    buttons.forEach(b => {
+                        b.classList.remove("active", "border-[#2D5A3F]", "bg-[#E4ECE6]");
+                        b.classList.add("border-[#DDD7CC]", "bg-[#F5F3EE]");
+                    });
+                    btn.classList.add("active", "border-[#2D5A3F]", "bg-[#E4ECE6]");
+                    btn.classList.remove("border-[#DDD7CC]", "bg-[#F5F3EE]");
+
+                    renderPlatformPreview(btn.getAttribute("data-platform"));
+                });
+            });
+        }
+
+        function renderPlatformPreview(platformKey) {
+            const p = platformsData[platformKey];
+            const container = document.getElementById("platform-preview");
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h4 class="font-display font-bold text-lg text-[#1F2421]">${p.name}</h4>
+                    <span class="px-3 py-1 rounded-full bg-[#EFE6DC] text-[#B85D3B] text-xs font-bold w-fit">
+                        ${p.badge}
+                    </span>
+                </div>
+                <div class="text-xs font-bold text-[#2D5A3F] mb-2">
+                    Формат подачі: ${p.format}
+                </div>
+                <p class="text-sm text-[#5C635E] leading-relaxed mb-4">
+                    ${p.description}
+                </p>
+                <div class="p-3 rounded-xl bg-[#FDFCFA] border border-[#DDD7CC] text-xs text-[#1F2421] flex items-center gap-2 font-medium">
+                    <i class="fa-solid fa-chart-line text-[#2D5A3F]"></i>
+                    <span>${p.cta}</span>
+                </div>
+            `;
+        }
+
+        // Опитування читачів
+        function renderPoll() {
+            const container = document.getElementById("poll-options");
+            const totalVotes = pollData.reduce((sum, item) => sum + item.votes, 0);
+            document.getElementById("total-votes").textContent = totalVotes;
+
+            container.innerHTML = pollData.map(option => {
+                const percent = totalVotes > 0 ? Math.round((option.votes / totalVotes) * 100) : 0;
+                const isSelected = selectedPollId === option.id;
+
+                return `
+                    <button onclick="votePoll(${option.id})" class="w-full text-left p-3.5 rounded-2xl border ${isSelected ? 'border-[#2D5A3F] bg-[#E4ECE6]/50' : 'border-[#DDD7CC] bg-[#F5F3EE] hover:border-[#2D5A3F]/50'} transition-all relative overflow-hidden cursor-pointer">
+                        <!-- Прогрес-бар (показується після голосування) -->
+                        <div class="poll-bar-fill absolute top-0 left-0 bottom-0 bg-[#2D5A3F]/15 z-0" style="width: ${userHasVoted ? percent : 0}%"></div>
+                        <div class="relative z-10 flex items-center justify-between gap-3">
+                            <span class="text-xs sm:text-sm font-medium text-[#1F2421]">${option.text}</span>
+                            ${userHasVoted ? `<span class="font-display font-bold text-sm text-[#2D5A3F] shrink-0">${percent}%</span>` : `<span class="w-5 h-5 rounded-full border border-[#5C635E]/40 shrink-0"></span>`}
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function votePoll(id) {
+            if (!userHasVoted) {
+                const option = pollData.find(o => o.id === id);
+                option.votes += 1;
+                userHasVoted = true;
+                selectedPollId = id;
+                document.getElementById("poll-status").textContent = "Ваш голос враховано!";
+                renderPoll();
+                showToast("Дякуємо! Ваш голос вплине на наступний випуск редакції.");
+            } else {
+                showToast("Ви вже проголосували в цьому опитуванні.", false);
+            }
+        }
+
+        // Форма комунікації
+        function setupContactForm() {
+            const form = document.getElementById("editorial-form");
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const name = document.getElementById("user-name").value.trim();
+                if (!name) return;
+
+                showToast(`Дякуємо, ${name}! Ваше повідомлення успішно передано редакції.`);
+                form.reset();
+            });
+        }
+    </script>
+</body>
+</html>
